@@ -1,31 +1,11 @@
-import * as analytics from "firebase/analytics";
-import * as firebase from "firebase/app";
-import NettleWeb from "@nettleweb/core";
-import config from "./misc/config";
-import _logger from "./misc/misc";
 import { deflateSync } from "fflate";
 import { generate } from "lean-qr";
 import { Picker } from "@nettleweb/emoji-picker-lite";
-import { Socket, SocketOptions } from "engine.io-client";
-import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8Array, UTF_8, win } from "./misc/ctxfn";
+import { Socket, SocketOptions } from "engine.io-client"
+import { $, Base32, Base64, consoleLog, doc, escapeHTML, formatDate, NTON, q, UTF_8, win } from "./ctx";
+import pages from "./pages";
 
 (async () => {
-	function $(id: string): HTMLElement {
-		const e = doc.getElementById(id);
-		if (e != null)
-			return e;
-
-		throw new Error("Cannot access element: " + id);
-	}
-
-	function q(q: string): HTMLElement {
-		const e = doc.querySelector<HTMLElement>(q);
-		if (e != null)
-			return e;
-
-		throw new Error("Cannot access element selector: " + q);
-	}
-
 	function error(message: string | nul) {
 		if (message != null) {
 			errEl.textContent = message;
@@ -50,36 +30,7 @@ import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8A
 	}
 
 	function proxyURL(url: string): string {
-		return url.startsWith(proxyBase) ? url : (proxyBase + config.c + "?W=" + encodeURIComponent(Base64.encode(deflateSync(UTF_8.encode(url), { mem: 10, level: 9 }))));
-	}
-
-	function dateToStr(date: number): string {
-		return new Date(date).toLocaleString("POSIX", {
-			year: "numeric",
-			month: "2-digit",
-			day: "2-digit",
-			hour: "2-digit",
-			minute: "2-digit",
-			second: "2-digit",
-			hour12: false
-		});
-	}
-
-	function escapeHTML(text: string): string {
-		return text.replace(/[&<"']/g, (ch) => {
-			switch (ch) {
-				case "&":
-					return "&amp;";
-				case "<":
-					return "&lt;";
-				case ">":
-					return "&gt;";
-				case "\"":
-					return "&quot;";
-				default:
-					return "";
-			}
-		});
+		return url.startsWith(proxyBase) ? url : (proxyBase + "c0ssvqd3tqh/?W=" + encodeURIComponent(Base64.encode(deflateSync(UTF_8.encode(url), { mem: 10, level: 9 }))));
 	}
 
 	async function optGetText(url: string, cache?: RequestCache | nul): Promise<string | null> {
@@ -452,7 +403,6 @@ import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8A
 	const his = win.history;
 	const orig = win.origin;
 	const errEl = $("error");
-	const script = doc.currentScript;
 	const mkElem: <K extends string>(tag: K, opt?: any) => K extends keyof HTMLElementTagNameMap ? HTMLElementTagNameMap[K] : Element = doc.createElementNS.bind(doc, "http://www.w3.org/1999/xhtml") as any;
 	const install = $("install");
 	const content = $("content");
@@ -529,7 +479,6 @@ import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8A
 	const nmsgBtn = $("nmsg-btn") as HTMLButtonElement;
 	const sideMenu = $("side-menu") as HTMLInputElement;
 
-	let fba: analytics.Analytics | nul;
 	let user: string | nul;
 	let likes: number[] = [];
 	let myuid: string | nul;
@@ -599,127 +548,6 @@ import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8A
 		}
 	}
 
-	{
-		const aes = new AES(Hex.decode(NettleWeb.sha256(Constants.domain)));
-		const key = config["_Zetta"];
-		const data = config["_Yotta"];
-
-		delete config["_Zetta"];
-		delete config["_Yotta"];
-
-		for (const k of Object.keys(config))
-			config[k] = UTF_8.decode(aes.decryptCTR(Base64.decode(config[k]), Hex.decode(NettleWeb.md5(k))));
-		for (let i = 0; i < 16; i++)
-			key[i] += ((i % 3) + 1) * 2 - 2022;
-
-		if (config["_g"].slice(6, 8) !== ":(") {
-			error("Keyring decoding error!");
-			return;
-		}
-
-		_logger["_"](win, UTF_8.decode(aes.decryptCTR(data, key)));
-	}
-
-	const consoleLog = _logger["$"];
-
-	{
-		const { _a, _b, _c, _e, _f, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r,
-			_s, _t, _u, _z, _Z, _Y } = config;
-
-		if ((() => {
-			consoleLog(_a, _b);
-			const url = new URL(loc.href);
-			const host = url.hostname;
-			const origin = url.origin;
-
-			switch (url.protocol) {
-				case "http:":
-					if (host !== "localhost") {
-						url.protocol = "https:";
-						loc.replace(url.href);
-						return false;
-					}
-					break;
-				case "https:":
-					break;
-				default:
-					return true;
-			}
-
-			{
-				const e = (doc as any)[_o](_h);
-				if (hasHead && (e == null || e[_j](_i) !== _l))
-					return true;
-			}
-
-			for (const e of (doc as any)[_m](_n)) {
-				switch (e[_j]("type") || "") {
-					case "":
-					case "text/javascript":
-					case "application/javascript":
-						break;
-					default:
-						e.remove();
-						return true;
-				}
-
-				const src = e[_j]("src");
-				if (!src || e.textContent) {
-					e.remove();
-					return true;
-				}
-
-				const url = new URL(src.startsWith("//") ? "https:" + src : src, origin);
-				if (url.origin !== origin) {
-					switch (url.protocol) {
-						case "https":
-							const parts = url.host.split(".");
-							const length = parts.length;
-
-							if (parts[length - 1] === "com") {
-								const dom = parts[length - 2];
-								if (dom.indexOf("google") >= 0 || dom.indexOf("firebase") >= 0)
-									continue;
-							}
-							break;
-						case "chrome-extension:": // more flexible checking
-							e.remove();
-							continue;
-						default:
-							break;
-					}
-
-					e.remove();
-					return true;
-				}
-			}
-
-			const sigFail = script == null || (script as any)[_j](_s) !== _t + _u || (script as any)[_j](_z) !== _Z;
-			const { "q": e, "r": g, "p": a, "s": b, "y": c, "e": z } = config;
-
-			if (e != null && g != null) {
-				config.X = e + g + b + z + "3.sha" + c + a + "/";
-				config.Y = e + g + config.b + "/";
-			} else return true;
-
-			return (hasHead && (q(_Y) as any)[_j](_h.slice(10, 14)).slice(0, _c) !== _f) ||
-				(doc as any)[_o](_p) == null ||
-				(doc as any)[_o](_q) == null ||
-				(doc as any)[_r] !== _a.slice(2, 11) || sigFail;
-		})()) {
-			consoleLog(_e, _k);
-			setTimeout(() => {
-				loc.replace(Constants.root);
-			}, 300);
-			return;
-		}
-
-		for (const k of Object.getOwnPropertyNames(config)) {
-			if (k.length === 2)
-				delete config[k];
-		}
-	}
-
 	// {
 	// 	const n = win.Notification;
 	// 	if (n != null) {
@@ -785,7 +613,7 @@ import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8A
 		}
 	};
 
-	$("content-page").outerHTML = _logger.l;
+	$("content-page").outerHTML = pages;
 
 	{
 		const favicon = hasHead ? q("link[rel*='icon']") : null;
@@ -932,8 +760,6 @@ import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8A
 		}
 
 		function updateBackend(value: string) {
-			if (server == null)
-				server = config.X || "";
 			if (socket != null)
 				socket.close(); // ensure socket is closed to avoid memory leaks
 
@@ -941,10 +767,7 @@ import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8A
 		}
 
 		function updateCDN(value: string) {
-			if (proxyDef == null)
-				proxyDef = config.Y || "";
-
-			proxyBase = value || proxyDef || "https://cdn.nettleweb.com/Zetta/";
+			proxyBase = value || proxyDef || "https://cdn.unbioctium.com/";
 		}
 
 		function updateFont(value: string) {
@@ -1520,7 +1343,7 @@ import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8A
 			gameName.textContent = name;
 			gameType.textContent = type.toUpperCase();
 			gameTags.textContent = tags.replace(/\,/g, ", ") || "None";
-			gameDate.textContent = dateToStr(date);
+			gameDate.textContent = formatDate(date);
 			gameDesc.textContent = desc || "No information provided by the uploader.";
 			gamePlayer.appendChild(createGameFrame(type, createGameURL(file, gid)));
 
@@ -2267,7 +2090,7 @@ import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8A
 
 				vidName.textContent = info.name;
 				vidTags.textContent = info.tags.join(", ").trim() || "None";
-				vidDate.textContent = dateToStr(Date.parse(info.uploadDate));
+				vidDate.textContent = formatDate(Date.parse(info.uploadDate));
 				vidDesc.textContent = info.description.replace(/\<br\>/g, "\n").replace(/<[^>]*>/g, "").trim() || "No information provided by the uploader.";
 				vidLikes.textContent = info.likeCount;
 				vidViews.textContent = info.viewCount;
@@ -4475,7 +4298,7 @@ import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8A
 
 						{
 							const e = mkElem("span");
-							e.textContent = dateToStr(it.date);
+							e.textContent = formatDate(it.date);
 							elem.appendChild(e);
 						}
 
@@ -5254,7 +5077,7 @@ import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8A
 					{
 						const e = mkElem("div");
 						e.className = "time";
-						e.textContent = "Source: " + (it.source.name || "unknown") + "; Author: " + (it.author || "unknown") + "; Published at " + dateToStr(it.publishedAt);
+						e.textContent = "Source: " + (it.source.name || "unknown") + "; Author: " + (it.author || "unknown") + "; Published at " + formatDate(it.publishedAt);
 						el.appendChild(e);
 					}
 
@@ -5271,69 +5094,6 @@ import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8A
 			container.textContent = "Failed to fetch from the API server. Message: " + String(err);
 		}
 	}
-
-	if (orig === Constants.origin) {
-		fba = analytics.getAnalytics(firebase.initializeApp({
-			appId: "1:176227430389:web:94270de43b7eb971c03abc",
-			apiKey: "AIzaSyCPXTy7dt3fpcLd8kVTBtXy0xuBdeuhbFc",
-			projectId: "whitespider",
-			authDomain: "whitespider.firebaseapp.com",
-			databaseURL: "https://whitespider-default-rtdb.firebaseio.com",
-			storageBucket: "whitespider.firebasestorage.app",
-			measurementId: "G-F72WBJT57S",
-			messagingSenderId: "176227430389"
-		}, "NettleWeb"));
-
-		// const js1 = await optGetText("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7505521340110301");
-		// if (js1 != null && js1.length > 0) {
-		// 	{
-		// 		const e = mkElem("ins");
-		// 		e.className = "adsbygoogle";
-		// 		e.setAttribute("data-ad-slot", "5345722600");
-		// 		e.setAttribute("data-ad-client", "ca-pub-7505521340110301")
-		// 		e.setAttribute("data-ad-format", "auto");
-		// 		e.setAttribute("data-full-width-responsive", "true");
-		// 		bottomWid.appendChild(e);
-		// 	}
-
-		// 	{
-		// 		Object.defineProperty(doc, "createElement", {
-		// 			value: (tag: string, opt: any) => {
-		// 				const e = mkElem(tag, opt);
-		// 				if (e.tagName.toLowerCase() === "iframe")
-		// 					e.setAttribute("credentialless", "true");
-
-		// 				return e;
-		// 			},
-		// 			writable: false,
-		// 			enumerable: false,
-		// 			configurable: false
-		// 		});
-
-		// 		const func = doc.createElementNS.bind(doc);
-		// 		Object.defineProperty(doc, "createElementNS", {
-		// 			value: (ns: string, tag: string, opt: any) => {
-		// 				const e = func(ns, tag, opt);
-		// 				if (e.tagName.toLowerCase() === "iframe")
-		// 					e.setAttribute("credentialless", "true");
-
-		// 				return e;
-		// 			},
-		// 			writable: false,
-		// 			enumerable: false,
-		// 			configurable: false
-		// 		});
-		// 	}
-
-		// 	try {
-		// 		new Function("arguments", "globalThis", "window", "frames", "self", "document", js1).apply(win, [void 0, win, win, win, win, doc]);
-		// 	} catch (err) {
-		// 		console.error("#Google Adense: ", err);
-		// 	}
-
-		// 	(win.adsbygoogle ||= []).push(1);
-		// } else error("You are using an ad blocker. Please disable it to support this website's development.");
-	} else injectAnchorFrame();
 
 	{
 		async function loginCb() {
@@ -5387,10 +5147,6 @@ import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8A
 			const uid = data.uid;
 			const rName = data.name
 
-			if (fba != null) {
-				analytics.setUserId(fba, uid, { global: true });
-				analytics.setUserProperties(fba, { id, uid, name: rName }, { global: false });
-			}
 			if (typeof id !== "string" || id.length < 4 || typeof uid !== "string" || uid.length < 2) {
 				error("Error: Server response parse error.");
 				return;
@@ -6438,7 +6194,7 @@ import { AES, ArrayBuffer, Base32, Base64, doc, Error, Hex, NTON, Object, Uint8A
 		}
 
 		function loginGoogle() {
-			(winTop || win)[config.a].replace("https://accounts.google.com/o/oauth2/v2/auth?client_id=176227430389-qkdboctmfhe9jnvnk2vmarafc5p8amuf.apps.googleusercontent.com&redirect_uri=https://nettleweb.com/auth.html&response_type=token&state=12&scope=email%20profile&include_granted_scopes=true&enable_granular_consent=true");
+			(winTop || win)["location"].replace("https://accounts.google.com/o/oauth2/v2/auth?client_id=176227430389-qkdboctmfhe9jnvnk2vmarafc5p8amuf.apps.googleusercontent.com&redirect_uri=https://nettleweb.com/auth.html&response_type=token&state=12&scope=email%20profile&include_granted_scopes=true&enable_granular_consent=true");
 		}
 
 		{

@@ -19,7 +19,6 @@
 	"scripts": {
 		"build": "./scripts/build.sh",
 		"config": "./scripts/config.js",
-		"start": "./scripts/start.js > /dev/null 2>&1 & disown",
-		"sign": "./scripts/sign.js"
+		"start": "./scripts/start.js > /dev/null 2>&1 & disown"
 	}
 }
