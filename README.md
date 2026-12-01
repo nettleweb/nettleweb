@@ -6,7 +6,7 @@
 
 *The free, open source unblocked online community platform*
 
-[Main Link](https://nettleweb.com/) | [Wiki](../../wiki) | [Links](../../wiki/Mirror-Links) | [Discord](https://discord.gg/djdH3kVd4v)
+[Main Link](https://nettleweb.com/) | [Discord](https://discord.gg/djdH3kVd4v)
 
 ## About
 NettleWeb is a free, open-source unblocked online community platform that allows users to chat, watch videos and share games. Its goal is to bring every internet user an unrestricted and private environment, because we believe that it is incorrect to steal user data without their proper consent, and everyone deserves the right to do whatever they want.
@@ -20,9 +20,6 @@ NettleWeb is, and will always be, free and open-source. You can however show us 
 - **Emulators/Apps** - Proxy, game emulators, PC emulators
 - **Simple UI design** - No bloaty features, everything runs smoothly on low RAM devices
 
-## Mirror & Data Links
-This section has been moved to a separate document. [Click here](../../wiki/Mirror-Links) to view.
-
 ## Issues & Support
 If you have issues and would like to get a support, you can contact the developers on the [website](https://nettleweb.com/@anonymous). You will need a registered account to do so in order to prevent bot overloading, and it is strongly recommended to use your personal device.
 
@@ -31,8 +28,6 @@ If you are a developer and wish NettleWeb to become better, please consider cont
  - Fork this repository
  - Make any changes to your fork
  - Open a pull request to the upstream (this repository) and wait for approval.
-
-Please do not include GPL-3.0/AGPL-3.0 code or libraries in any of your contributions. If this is intentional, consider alternatives or open an issue before opening a pull request.
 
 ## License
 All code and files within this repository are licensed under the MIT License. You are free to modify or redistribute this project under the terms stated in `LICENSE.md`. However you must not attempt to reverse-engineer any pre-compiled contents.
