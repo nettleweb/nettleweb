@@ -9,7 +9,7 @@ const config = {
 	name: "NettleWeb",
 	mode: "production",
 	entry: "./main.ts",
-	cache: true,
+	cache: false,
 	module: {
 		rules: [
 			{

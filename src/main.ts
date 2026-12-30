@@ -1,6 +1,6 @@
 import { deflateSync } from "fflate";
 import { generate } from "lean-qr";
-import { Picker } from "@nettleweb/emoji-picker-lite";
+import { Picker } from "emoji-picker-lite";
 import { Socket, SocketOptions } from "engine.io-client"
 import { $, Base32, Base64, consoleLog, doc, escapeHTML, formatDate, NTON, q, UTF_8, win } from "./ctx";
 import pages from "./pages";
